@@ -15,6 +15,7 @@ jobs:
           gradle-version: "8.9"
       - name: Build debug APK
         run: |
+          if [ -f PetaKu-repo.zip ]; then unzip -q -o PetaKu-repo.zip; fi
           F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -1)
           if [ -z "$F" ]; then
             echo "settings.gradle.kts TIDAK DITEMUKAN. Isi repo:"
