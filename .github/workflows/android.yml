@@ -1,6 +1,5 @@
 name: Build APK
 on:
-  push:
   workflow_dispatch:
 jobs:
   build:
@@ -14,8 +13,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - run: gradle assembleDebug --no-daemon
+      - name: Build debug APK
+        run: |
+          F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -1)
+          if [ -z "$F" ]; then
+            echo "settings.gradle.kts TIDAK DITEMUKAN. Isi repo:"
+            find . -not -path './.git/*' -type f | head -50
+            exit 1
+          fi
+          cd "$(dirname "$F")"
+          echo "Project dir: $(pwd)"
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: PetaKu-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
